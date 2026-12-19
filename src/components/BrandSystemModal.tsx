@@ -103,10 +103,11 @@ export function BrandSystemModal({ open, onClose }: BrandSystemModalProps) {
       onClick={onClose}
     >
       <div
-        className="fade-up relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-[#E5DACB] bg-[#FAF6EE] shadow-2xl"
+        className="fade-up relative w-full max-w-4xl overflow-hidden rounded-3xl border border-[#E5DACB] bg-[#FAF6EE] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <AnilWovenDivider className="h-1.5 w-full" />
+        <div className="max-h-[86vh] overflow-y-auto">
 
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E5DACB] bg-[#FAF6EE]/95 px-6 py-4 backdrop-blur">
@@ -196,10 +197,10 @@ export function BrandSystemModal({ open, onClose }: BrandSystemModalProps) {
                     key={swatch.hex}
                     type="button"
                     onClick={() => copyHex(swatch.hex)}
-                    className="group overflow-hidden rounded-2xl border border-[#E5DACB] bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                    className="group flex h-full w-full flex-col items-stretch justify-start overflow-hidden rounded-2xl border border-[#E5DACB] bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                   >
                     <div
-                      className="flex h-20 items-end justify-between p-3"
+                      className="flex h-20 w-full items-end justify-between p-3"
                       style={{ backgroundColor: swatch.hex }}
                     >
                       <span
@@ -225,7 +226,7 @@ export function BrandSystemModal({ open, onClose }: BrandSystemModalProps) {
                         )}
                       </span>
                     </div>
-                    <div className="p-3">
+                    <div className="w-full p-3">
                       <p className="text-sm font-semibold text-[#111827]">
                         {swatch.name}
                       </p>
@@ -266,7 +267,8 @@ export function BrandSystemModal({ open, onClose }: BrandSystemModalProps) {
                 </div>
                 <div>
                   <p className="font-mono text-xs font-medium text-[#0D9488]">
-                    JetBrains Mono · scribe_v3 · eleven_v4_turbo · 180 ms
+                    JetBrains Mono · scribe_v3 · eleven_v4_turbo ·{" "}
+                    <span className="whitespace-nowrap">180 ms</span>
                   </p>
                   <p className="mt-1 text-xs text-[#64748B]">
                     Telemetría, latencia e indicadores de modelos
@@ -297,6 +299,7 @@ export function BrandSystemModal({ open, onClose }: BrandSystemModalProps) {
               </ul>
             </div>
           </section>
+        </div>
         </div>
       </div>
     </div>

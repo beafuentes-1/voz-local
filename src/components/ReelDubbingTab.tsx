@@ -42,13 +42,18 @@ export function ReelDubbingTab() {
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pollSessionRef = useRef(0);
+  const isMountedRef = useRef(true);
   const objectUrlsRef = useRef<string[]>([]);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
+      pollSessionRef.current += 1;
       if (timerRef.current) clearInterval(timerRef.current);
-      if (pollRef.current) clearInterval(pollRef.current);
+      if (pollTimeoutRef.current) clearTimeout(pollTimeoutRef.current);
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
       }
@@ -57,9 +62,10 @@ export function ReelDubbingTab() {
   }, []);
 
   function stopPolling() {
-    if (pollRef.current) {
-      clearInterval(pollRef.current);
-      pollRef.current = null;
+    pollSessionRef.current += 1;
+    if (pollTimeoutRef.current) {
+      clearTimeout(pollTimeoutRef.current);
+      pollTimeoutRef.current = null;
     }
   }
 
@@ -147,13 +153,20 @@ export function ReelDubbingTab() {
     }
   }
 
+  const isSameLanguage = sourceLang !== "auto" && sourceLang === targetLang;
+
   async function startDubbing() {
     if (!selectedFile) {
       setErrorMsg("Graba una promo o sube un archivo de audio/video primero.");
       return;
     }
+    if (isSameLanguage) {
+      setErrorMsg("El idioma de destino debe ser distinto al idioma original.");
+      return;
+    }
 
     stopPolling();
+    const sessionId = pollSessionRef.current;
     setErrorMsg(null);
     setDubbedAudioUrl(null);
     setStage("uploading");
@@ -172,6 +185,8 @@ export function ReelDubbingTab() {
         error?: string;
       };
 
+      if (!isMountedRef.current || pollSessionRef.current !== sessionId) return;
+
       if (!res.ok || !data.dubbingId) {
         throw new Error(data.error || "No se pudo iniciar el doblaje.");
       }
@@ -181,7 +196,28 @@ export function ReelDubbingTab() {
       setStage("dubbing");
       setStatusText("Conservando tu timbre de voz y traduciendo...");
 
+      const MAX_POLL_ATTEMPTS = 60;
+      let attempts = 0;
+
+      const scheduleNext = () => {
+        if (!isMountedRef.current || pollSessionRef.current !== sessionId) return;
+        pollTimeoutRef.current = setTimeout(() => {
+          void checkStatus();
+        }, 3000);
+      };
+
       const checkStatus = async () => {
+        if (!isMountedRef.current || pollSessionRef.current !== sessionId) return;
+        attempts += 1;
+        if (attempts > MAX_POLL_ATTEMPTS) {
+          stopPolling();
+          setStage("error");
+          setErrorMsg(
+            "El doblaje está tardando más de lo esperado. Intenta de nuevo con un clip más corto.",
+          );
+          return;
+        }
+
         try {
           const statusRes = await fetch(
             `/api/dubbing/${encodeURIComponent(activeId)}`,
@@ -191,6 +227,8 @@ export function ReelDubbingTab() {
             status?: string;
             error?: string | null;
           };
+
+          if (!isMountedRef.current || pollSessionRef.current !== sessionId) return;
 
           if (!statusRes.ok) {
             throw new Error(
@@ -204,15 +242,22 @@ export function ReelDubbingTab() {
             setDubbedAudioUrl(audioUrl);
             setStage("ready");
             setStatusText("¡Doblaje listo para compartir!");
-          } else if (statusData.status === "failed") {
+            return;
+          }
+
+          if (statusData.status === "failed") {
             stopPolling();
             setStage("error");
             setErrorMsg(
               statusData.error ||
                 "ElevenLabs no pudo completar el doblaje de este clip.",
             );
+            return;
           }
+
+          scheduleNext();
         } catch (err) {
+          if (!isMountedRef.current || pollSessionRef.current !== sessionId) return;
           stopPolling();
           setStage("error");
           setErrorMsg(
@@ -223,10 +268,9 @@ export function ReelDubbingTab() {
         }
       };
 
-      pollRef.current = setInterval(() => {
-        void checkStatus();
-      }, 3000);
+      scheduleNext();
     } catch (error) {
+      if (!isMountedRef.current || pollSessionRef.current !== sessionId) return;
       setStage("error");
       setErrorMsg(
         error instanceof Error ? error.message : "Error al iniciar doblaje.",
@@ -255,14 +299,14 @@ export function ReelDubbingTab() {
             </p>
           </div>
 
-          <div className="inline-flex rounded-xl bg-[#FAF7F2] p-1 ring-1 ring-[#E7E2D8]">
+          <div className="inline-flex rounded-xl bg-[#FAF6EE] p-1 ring-1 ring-[#E5DACB]">
             <button
               type="button"
               onClick={() => setInputMode("record")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                 inputMode === "record"
-                  ? "bg-white text-[#0F172A] shadow-sm"
-                  : "text-[#64748B] hover:text-[#0F172A]"
+                  ? "bg-white text-[#122347] shadow-sm"
+                  : "text-[#64748B] hover:text-[#122347]"
               }`}
             >
               <Mic className="h-3.5 w-3.5" />
@@ -273,8 +317,8 @@ export function ReelDubbingTab() {
               onClick={() => setInputMode("upload")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                 inputMode === "upload"
-                  ? "bg-white text-[#0F172A] shadow-sm"
-                  : "text-[#64748B] hover:text-[#0F172A]"
+                  ? "bg-white text-[#122347] shadow-sm"
+                  : "text-[#64748B] hover:text-[#122347]"
               }`}
             >
               <Upload className="h-3.5 w-3.5" />
@@ -283,7 +327,7 @@ export function ReelDubbingTab() {
           </div>
 
           {inputMode === "record" ? (
-            <div className="rounded-2xl border border-dashed border-[#D8D1C5] bg-[#FAF7F2] p-6 text-center">
+            <div className="rounded-2xl border border-dashed border-[#D9CCB9] bg-[#FAF6EE] p-6 text-center">
               <button
                 type="button"
                 onClick={() => void toggleRecording()}
@@ -311,11 +355,11 @@ export function ReelDubbingTab() {
               </p>
             </div>
           ) : (
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#D8D1C5] bg-[#FAF7F2] p-8 text-center transition hover:border-[#0D9488] hover:bg-[#0D9488]/[0.03]">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#0D9488] shadow-sm ring-1 ring-[#E7E2D8]">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#D9CCB9] bg-[#FAF6EE] p-8 text-center transition hover:border-[#1D3B7A] hover:bg-[#EBF0FA]/50">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#0D9488] shadow-sm ring-1 ring-[#E5DACB]">
                 <Film className="h-6 w-6" />
               </div>
-              <p className="text-sm font-semibold text-[#0F172A]">
+              <p className="text-sm font-semibold text-[#122347]">
                 Selecciona un clip de audio o video
               </p>
               <p className="mt-1 text-xs text-[#64748B]">
@@ -334,9 +378,9 @@ export function ReelDubbingTab() {
           )}
 
           {selectedFile && (
-            <div className="rounded-2xl border border-[#E7E2D8] bg-[#FAF7F2] p-4">
+            <div className="rounded-2xl border border-[#E5DACB] bg-[#FAF6EE] p-4">
               <div className="mb-2 flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#0F172A]">
+                <span className="font-semibold text-[#122347]">
                   Clip listo: {selectedFile.name}
                 </span>
                 <span className="text-[#64748B]">
@@ -358,7 +402,7 @@ export function ReelDubbingTab() {
         </section>
 
         {/* Settings & Progress Card */}
-        <section className="flex flex-col justify-between space-y-5 rounded-3xl border border-[#E7E2D8] bg-white p-6 shadow-sm">
+        <section className="flex flex-col justify-between space-y-5 rounded-3xl border border-[#E5DACB] bg-white p-6 shadow-sm">
           <div className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#64748B]">
@@ -367,7 +411,7 @@ export function ReelDubbingTab() {
               <select
                 value={sourceLang}
                 onChange={(e) => setSourceLang(e.target.value)}
-                className="w-full rounded-xl border border-[#D8D1C5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm font-medium text-[#0F172A] outline-none focus:border-[#0D9488] focus:bg-white"
+                className="w-full rounded-xl border border-[#D9CCB9] bg-[#FAF6EE] px-3.5 py-2.5 text-sm font-medium text-[#122347] outline-none focus:border-[#1D3B7A] focus:bg-white"
               >
                 <option value="auto">Detección automática</option>
                 {SUPPORTED_LANGUAGES.map((lang) => (
@@ -385,7 +429,7 @@ export function ReelDubbingTab() {
               <select
                 value={targetLang}
                 onChange={(e) => setTargetLang(e.target.value)}
-                className="w-full rounded-xl border border-[#D8D1C5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm font-semibold text-[#0F172A] outline-none focus:border-[#0D9488] focus:bg-white"
+                className="w-full rounded-xl border border-[#D9CCB9] bg-[#FAF6EE] px-3.5 py-2.5 text-sm font-semibold text-[#122347] outline-none focus:border-[#1D3B7A] focus:bg-white"
               >
                 {VISITOR_LANGUAGES.map((lang) => (
                   <option key={lang.code} value={lang.code}>
@@ -394,10 +438,15 @@ export function ReelDubbingTab() {
                 ))}
                 <option value="es">🇸🇻 Español (Español)</option>
               </select>
+              {isSameLanguage && (
+                <p className="mt-2 rounded-xl border border-[#B8732A]/35 bg-[#B8732A]/10 px-3 py-2 text-xs font-medium text-[#78350F]">
+                  El idioma de destino debe ser distinto al idioma original.
+                </p>
+              )}
             </div>
 
             {/* 3-Step Status */}
-            <div className="space-y-2.5 rounded-2xl border border-[#E7E2D8] bg-[#FAF7F2] p-4">
+            <div className="space-y-2.5 rounded-2xl border border-[#E5DACB] bg-[#FAF6EE] p-4">
               {[
                 {
                   label: "1. Subiendo clip original",
@@ -422,14 +471,14 @@ export function ReelDubbingTab() {
                   {step.done ? (
                     <CheckCircle2 className="h-4 w-4 text-[#0D9488]" />
                   ) : step.active ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-[#EA580C]" />
+                    <Loader2 className="h-4 w-4 animate-spin text-[#D95338]" />
                   ) : (
                     <span className="h-4 w-4 rounded-full border border-[#CBD5E1] bg-white" />
                   )}
                   <span
                     className={
                       step.done || step.active
-                        ? "text-[#0F172A]"
+                        ? "text-[#122347]"
                         : "text-[#94A3B8]"
                     }
                   >
@@ -451,7 +500,12 @@ export function ReelDubbingTab() {
           <button
             type="button"
             onClick={() => void startDubbing()}
-            disabled={!selectedFile || stage === "uploading" || stage === "dubbing"}
+            disabled={
+              !selectedFile ||
+              isSameLanguage ||
+              stage === "uploading" ||
+              stage === "dubbing"
+            }
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#D95338] px-5 py-4 text-base font-semibold text-white shadow-md shadow-[#D95338]/25 transition hover:bg-[#C2452B] disabled:opacity-50"
           >
             {stage === "uploading" || stage === "dubbing" ? (
@@ -481,7 +535,7 @@ export function ReelDubbingTab() {
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Doblaje completado
               </span>
-              <h3 className="mt-1.5 font-display text-2xl font-semibold text-[#0F172A]">
+              <h3 className="mt-1.5 font-display text-2xl font-semibold text-[#122347]">
                 Comparativa: Original vs. {targetInfo.flag} {targetInfo.label}
               </h3>
             </div>
@@ -489,7 +543,7 @@ export function ReelDubbingTab() {
             <a
               href={dubbedAudioUrl}
               download={`vozlocal-doblado-${targetLang}.mp3`}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1E293B]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#122347] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1D3B7A]"
             >
               <Download className="h-4 w-4" />
               Descargar audio doblado
@@ -497,13 +551,20 @@ export function ReelDubbingTab() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-2xl border border-[#E7E2D8] bg-[#FAF7F2] p-4">
+            <div className="rounded-2xl border border-[#E5DACB] bg-[#FAF6EE] p-4">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                 Original
               </p>
-              {originalPreviewUrl && (
-                <audio src={originalPreviewUrl} controls className="w-full" />
-              )}
+              {originalPreviewUrl &&
+                (isVideoFile ? (
+                  <video
+                    src={originalPreviewUrl}
+                    controls
+                    className="max-h-56 w-full rounded-xl bg-black"
+                  />
+                ) : (
+                  <audio src={originalPreviewUrl} controls className="w-full" />
+                ))}
             </div>
 
             <div className="rounded-2xl border border-[#0D9488]/25 bg-[#0D9488]/[0.05] p-4">

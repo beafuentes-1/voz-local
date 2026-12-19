@@ -65,14 +65,29 @@ export function LiveCounterTab({
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlsRef = useRef<string[]>([]);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
-    setHostVoiceId((prev) => prev || defaultHostVoiceId);
-    setGuestVoiceId((prev) => prev || defaultGuestVoiceId);
-  }, [defaultHostVoiceId, defaultGuestVoiceId]);
+    if (voices.length === 0) {
+      setHostVoiceId((prev) => prev || defaultHostVoiceId);
+      setGuestVoiceId((prev) => prev || defaultGuestVoiceId);
+      return;
+    }
+    const validIds = new Set(voices.map((v) => v.voiceId));
+    setHostVoiceId((prev) =>
+      prev && validIds.has(prev) ? prev : voices[0].voiceId,
+    );
+    setGuestVoiceId((prev) =>
+      prev && validIds.has(prev)
+        ? prev
+        : (voices[1] || voices[0]).voiceId,
+    );
+  }, [voices, defaultHostVoiceId, defaultGuestVoiceId]);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       if (timerRef.current) clearInterval(timerRef.current);
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((track) => track.stop());
@@ -265,6 +280,10 @@ export function LiveCounterTab({
         }
         stream.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
+        if (!isMountedRef.current) {
+          chunksRef.current = [];
+          return;
+        }
         setRecordingRole(null);
         setRecordingSeconds(0);
 
@@ -342,7 +361,7 @@ export function LiveCounterTab({
                 value={hostVoiceId}
                 onChange={(e) => setHostVoiceId(e.target.value)}
                 title="Voz para Español"
-                className="max-w-[140px] rounded-lg border border-[#E7E2D8] bg-[#FAF7F2] px-2 py-1.5 text-xs font-medium text-[#0F172A] outline-none focus:border-[#0D9488]"
+                className="max-w-[140px] rounded-lg border border-[#E5DACB] bg-[#FAF6EE] px-2 py-1.5 text-xs font-medium text-[#122347] outline-none focus:border-[#1D3B7A]"
               >
                 {voices.map((v) => (
                   <option key={v.voiceId} value={v.voiceId}>
@@ -354,7 +373,7 @@ export function LiveCounterTab({
                 value={guestVoiceId}
                 onChange={(e) => setGuestVoiceId(e.target.value)}
                 title="Voz para Visitante"
-                className="max-w-[140px] rounded-lg border border-[#E7E2D8] bg-[#FAF7F2] px-2 py-1.5 text-xs font-medium text-[#0F172A] outline-none focus:border-[#0D9488]"
+                className="max-w-[140px] rounded-lg border border-[#E5DACB] bg-[#FAF6EE] px-2 py-1.5 text-xs font-medium text-[#122347] outline-none focus:border-[#1D3B7A]"
               >
                 {voices.map((v) => (
                   <option key={v.voiceId} value={v.voiceId}>
@@ -463,12 +482,12 @@ export function LiveCounterTab({
                 value={hostDraft}
                 onChange={(e) => setHostDraft(e.target.value)}
                 placeholder="O escribe una frase en español..."
-                className="flex-1 rounded-xl border border-[#E7E2D8] bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] outline-none transition focus:border-[#0D9488] focus:bg-white"
+                className="flex-1 rounded-xl border border-[#E5DACB] bg-[#FAF6EE] px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#94A3B8] outline-none transition focus:border-[#1D3B7A] focus:bg-white"
               />
               <button
                 type="submit"
                 disabled={!hostDraft.trim() || busyRole !== null || recordingRole !== null}
-                className="inline-flex items-center justify-center rounded-xl bg-[#0F172A] px-3.5 py-2.5 text-white transition hover:bg-[#1E293B] disabled:opacity-40"
+                className="inline-flex items-center justify-center rounded-xl bg-[#122347] px-3.5 py-2.5 text-white transition hover:bg-[#1D3B7A] disabled:opacity-40"
                 aria-label="Enviar mensaje en español"
               >
                 <Send className="h-4 w-4" />
@@ -487,7 +506,7 @@ export function LiveCounterTab({
                   type="button"
                   disabled={busyRole !== null || recordingRole !== null}
                   onClick={() => void processTurn({ role: "host", text: phrase })}
-                  className="rounded-xl border border-[#E7E2D8] bg-[#FAF7F2] px-3 py-1.5 text-left text-xs text-[#334155] transition hover:border-[#0D9488] hover:bg-[#0D9488]/5 disabled:opacity-40"
+                  className="rounded-xl border border-[#E5DACB] bg-[#FAF6EE] px-3 py-1.5 text-left text-xs text-[#334155] transition hover:border-[#1D3B7A] hover:bg-[#EBF0FA] disabled:opacity-40"
                 >
                   {phrase}
                 </button>
@@ -567,12 +586,12 @@ export function LiveCounterTab({
                 value={visitorDraft}
                 onChange={(e) => setVisitorDraft(e.target.value)}
                 placeholder={`O escribe en ${visitorLanguage.nativeLabel}...`}
-                className="flex-1 rounded-xl border border-[#E7E2D8] bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] outline-none transition focus:border-[#EA580C] focus:bg-white"
+                className="flex-1 rounded-xl border border-[#E5DACB] bg-[#FAF6EE] px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#94A3B8] outline-none transition focus:border-[#D95338] focus:bg-white"
               />
               <button
                 type="submit"
                 disabled={!visitorDraft.trim() || busyRole !== null || recordingRole !== null}
-                className="inline-flex items-center justify-center rounded-xl bg-[#0F172A] px-3.5 py-2.5 text-white transition hover:bg-[#1E293B] disabled:opacity-40"
+                className="inline-flex items-center justify-center rounded-xl bg-[#122347] px-3.5 py-2.5 text-white transition hover:bg-[#1D3B7A] disabled:opacity-40"
                 aria-label="Enviar mensaje del visitante"
               >
                 <Send className="h-4 w-4" />
@@ -591,7 +610,7 @@ export function LiveCounterTab({
                   type="button"
                   disabled={busyRole !== null || recordingRole !== null}
                   onClick={() => void processTurn({ role: "visitor", text: phrase })}
-                  className="rounded-xl border border-[#E7E2D8] bg-[#FAF7F2] px-3 py-1.5 text-left text-xs text-[#334155] transition hover:border-[#EA580C] hover:bg-[#EA580C]/5 disabled:opacity-40"
+                  className="rounded-xl border border-[#E5DACB] bg-[#FAF6EE] px-3 py-1.5 text-left text-xs text-[#334155] transition hover:border-[#D95338] hover:bg-[#D95338]/[0.06] disabled:opacity-40"
                 >
                   {phrase}
                 </button>

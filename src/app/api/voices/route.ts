@@ -1,13 +1,23 @@
 import { NextResponse } from "next/server";
-import { listVoices } from "@/lib/elevenlabs";
+import { CURATED_DEFAULT_VOICES, listVoices } from "@/lib/elevenlabs";
 
 export async function GET() {
   try {
     const voices = await listVoices();
-    return NextResponse.json({ voices });
+    if (voices.length === 0) {
+      return NextResponse.json({
+        voices: CURATED_DEFAULT_VOICES,
+        fallback: true,
+      });
+    }
+    return NextResponse.json({ voices, fallback: false });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Failed to fetch voices.";
-    return NextResponse.json({ error: message, voices: [] }, { status: 500 });
+    return NextResponse.json({
+      voices: CURATED_DEFAULT_VOICES,
+      fallback: true,
+      warning: message,
+    });
   }
 }

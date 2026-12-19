@@ -23,6 +23,51 @@ export const DEFAULT_HOST_VOICE_ID =
 export const DEFAULT_GUEST_VOICE_ID =
   process.env.ELEVENLABS_GUEST_VOICE_ID || "JBFqnCBsd6RMkjVDRZzb";
 
+export const CURATED_DEFAULT_VOICES: VoiceSummary[] = [
+  {
+    voiceId: "EXAVITQu4vr4xnSDxMaL",
+    name: "Sarah",
+    category: "premade",
+    accent: "multilingual",
+    previewUrl: null,
+  },
+  {
+    voiceId: "JBFqnCBsd6RMkjVDRZzb",
+    name: "George",
+    category: "premade",
+    accent: "multilingual",
+    previewUrl: null,
+  },
+  {
+    voiceId: "FGY2WhTYpPnrIDTdsKH5",
+    name: "Laura",
+    category: "premade",
+    accent: "multilingual",
+    previewUrl: null,
+  },
+  {
+    voiceId: "CwhRBWXzGAHq8TQ4Fs17",
+    name: "Roger",
+    category: "premade",
+    accent: "multilingual",
+    previewUrl: null,
+  },
+  {
+    voiceId: "SAz9YHcvj6GT2YYXdXww",
+    name: "River",
+    category: "premade",
+    accent: "multilingual",
+    previewUrl: null,
+  },
+  {
+    voiceId: "pFZP5JQG7iQjIQuC4Bku",
+    name: "Lily",
+    category: "premade",
+    accent: "multilingual",
+    previewUrl: null,
+  },
+];
+
 export interface DialogueTurnInput {
   text: string;
   voiceId: string;
@@ -54,10 +99,20 @@ export function getApiKey(): string {
 }
 
 function isModelFallbackError(status: number, bodyText: string): boolean {
+  const normalized = bodyText.toLowerCase();
+  if (status === 403) {
+    return (
+      normalized.includes("model") ||
+      normalized.includes("tier") ||
+      normalized.includes("plan") ||
+      normalized.includes("dialogue") ||
+      normalized.includes("feature") ||
+      normalized.includes("permission")
+    );
+  }
   if (status !== 400 && status !== 404 && status !== 422) {
     return false;
   }
-  const normalized = bodyText.toLowerCase();
   return (
     normalized.includes("model") ||
     normalized.includes("unsupported") ||

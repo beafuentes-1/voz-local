@@ -124,25 +124,80 @@ async function translateWithGemini(
   return content;
 }
 
-async function translateWithMyMemory(
-  text: string,
+function splitTextIntoChunks(text: string, maxLength = 450): string[] {
+  if (text.length <= maxLength) return [text];
+  const sentences = text.split(/(?<=[.!?])\s+/);
+  const chunks: string[] = [];
+  let current = "";
+
+  for (const sentence of sentences) {
+    const candidate = current ? `${current} ${sentence}` : sentence;
+    if (candidate.length <= maxLength) {
+      current = candidate;
+    } else {
+      if (current) chunks.push(current);
+      if (sentence.length <= maxLength) {
+        current = sentence;
+      } else {
+        for (let i = 0; i < sentence.length; i += maxLength) {
+          chunks.push(sentence.slice(i, i + maxLength));
+        }
+        current = "";
+      }
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+async function translateChunkWithMyMemory(
+  chunk: string,
   sourceLang: string,
   targetLang: string,
 ): Promise<string> {
   const pair = `${sourceLang}|${targetLang}`;
-  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=${encodeURIComponent(pair)}`;
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=${encodeURIComponent(pair)}`;
   const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) {
     throw new Error(`MyMemory translate failed (${response.status})`);
   }
   const data = (await response.json()) as {
+    responseStatus?: number | string;
     responseData?: { translatedText?: string };
   };
+  if (
+    data.responseStatus !== undefined &&
+    Number(data.responseStatus) !== 200
+  ) {
+    throw new Error(`MyMemory returned status ${data.responseStatus}`);
+  }
   const translated = data.responseData?.translatedText?.trim();
   if (!translated) {
     throw new Error("MyMemory returned an empty translation.");
   }
+  const upper = translated.toUpperCase();
+  if (
+    upper.startsWith("MYMEMORY WARNING") ||
+    upper.startsWith("PLEASE SELECT TWO DISTINCT LANGUAGES")
+  ) {
+    throw new Error(`MyMemory warning: ${translated}`);
+  }
   return translated;
+}
+
+async function translateWithMyMemory(
+  text: string,
+  sourceLang: string,
+  targetLang: string,
+): Promise<string> {
+  const chunks = splitTextIntoChunks(text, 450);
+  const translatedChunks: string[] = [];
+  for (const chunk of chunks) {
+    translatedChunks.push(
+      await translateChunkWithMyMemory(chunk, sourceLang, targetLang),
+    );
+  }
+  return translatedChunks.join(" ").trim();
 }
 
 export async function translateText(options: {
@@ -424,14 +479,32 @@ export async function generateGuideScript(options: {
     };
   }
 
-  const [summaryRes, narrationRes, ...turnResults] = await Promise.all([
+  if (options.format === "narration") {
+    const [summaryRes, narrationRes] = await Promise.all([
+      translateText({
+        text: baseSummary,
+        sourceLang: "es",
+        targetLang: options.targetLang,
+      }),
+      translateText({
+        text: baseNarration,
+        sourceLang: "es",
+        targetLang: options.targetLang,
+      }),
+    ]);
+
+    return {
+      summary: summaryRes.translatedText,
+      narration: narrationRes.translatedText,
+      turns: baseTurns,
+      provider: narrationRes.provider,
+      usedVision: false,
+    };
+  }
+
+  const [summaryRes, ...turnResults] = await Promise.all([
     translateText({
       text: baseSummary,
-      sourceLang: "es",
-      targetLang: options.targetLang,
-    }),
-    translateText({
-      text: baseNarration,
       sourceLang: "es",
       targetLang: options.targetLang,
     }),
@@ -444,14 +517,16 @@ export async function generateGuideScript(options: {
     ),
   ]);
 
+  const translatedTurns = baseTurns.map((turn, idx) => ({
+    speaker: turn.speaker,
+    text: turnResults[idx]?.translatedText || turn.text,
+  }));
+
   return {
     summary: summaryRes.translatedText,
-    narration: narrationRes.translatedText,
-    turns: baseTurns.map((turn, idx) => ({
-      speaker: turn.speaker,
-      text: turnResults[idx]?.translatedText || turn.text,
-    })),
-    provider: narrationRes.provider,
+    narration: translatedTurns.map((turn) => turn.text).join(" "),
+    turns: translatedTurns,
+    provider: turnResults[0]?.provider || summaryRes.provider,
     usedVision: false,
   };
 }

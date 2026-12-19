@@ -262,23 +262,32 @@ export default function HomePage() {
           })}
         </nav>
 
-        {/* Active Module */}
-        <div key={activeTab} className="fade-up">
-          {activeTab === "counter" && (
-            <LiveCounterTab
-              voices={voices}
-              defaultHostVoiceId={
-                health?.defaultVoices.host || "EXAVITQu4vr4xnSDxMaL"
-              }
-              defaultGuestVoiceId={
-                health?.defaultVoices.guest || "JBFqnCBsd6RMkjVDRZzb"
-              }
-            />
-          )}
-          {activeTab === "guide" && (
-            <AudioGuideTab llmProvider={health?.llmProvider || "builtin"} />
-          )}
-          {activeTab === "dubbing" && <ReelDubbingTab />}
+        {/* Active Modules (kept mounted to preserve turns, audio, and dubbing jobs across switches) */}
+        <div
+          className={activeTab === "counter" ? "fade-up block" : "hidden"}
+          aria-hidden={activeTab !== "counter"}
+        >
+          <LiveCounterTab
+            voices={voices}
+            defaultHostVoiceId={
+              health?.defaultVoices.host || "EXAVITQu4vr4xnSDxMaL"
+            }
+            defaultGuestVoiceId={
+              health?.defaultVoices.guest || "JBFqnCBsd6RMkjVDRZzb"
+            }
+          />
+        </div>
+        <div
+          className={activeTab === "guide" ? "fade-up block" : "hidden"}
+          aria-hidden={activeTab !== "guide"}
+        >
+          <AudioGuideTab llmProvider={health?.llmProvider || "builtin"} />
+        </div>
+        <div
+          className={activeTab === "dubbing" ? "fade-up block" : "hidden"}
+          aria-hidden={activeTab !== "dubbing"}
+        >
+          <ReelDubbingTab />
         </div>
       </main>
 

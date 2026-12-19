@@ -41,6 +41,7 @@ interface GeneratedGuide {
   voiceUrl: string;
   voiceModel: string;
   soundscapeUrl: string | null;
+  soundscapeWarning: string | null;
   usedVision: boolean;
   provider: string;
 }
@@ -143,11 +144,17 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
       return;
     }
 
+    const startingFresh = voice.currentTime === 0 || voice.ended;
+    if (voice.ended) {
+      voice.currentTime = 0;
+    }
     voice.volume = voiceVolume;
     if (ambient) {
       ambient.volume = ambientVolume;
       ambient.loop = true;
-      ambient.currentTime = 0;
+      if (startingFresh) {
+        ambient.currentTime = 0;
+      }
       ambient.play().catch(() => {});
     }
 
@@ -155,6 +162,13 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
       .play()
       .then(() => setIsPlaying(true))
       .catch(() => setIsPlaying(false));
+  }
+
+  function handleSeek(nextTime: number) {
+    const voice = voiceAudioRef.current;
+    if (!voice || !Number.isFinite(nextTime)) return;
+    voice.currentTime = Math.max(0, Math.min(duration || nextTime, nextTime));
+    setCurrentTime(voice.currentTime);
   }
 
   async function handleGenerate() {
@@ -246,10 +260,16 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
       generatedUrlsRef.current.push(voiceUrl);
 
       let soundscapeUrl: string | null = null;
-      if (soundRes && soundRes.ok) {
-        const sfxBlob = await soundRes.blob();
-        soundscapeUrl = URL.createObjectURL(sfxBlob);
-        generatedUrlsRef.current.push(soundscapeUrl);
+      let soundscapeWarning: string | null = null;
+      if (includeSoundscape && soundscapePrompt.trim()) {
+        if (soundRes && soundRes.ok) {
+          const sfxBlob = await soundRes.blob();
+          soundscapeUrl = URL.createObjectURL(sfxBlob);
+          generatedUrlsRef.current.push(soundscapeUrl);
+        } else {
+          soundscapeWarning =
+            "El audio de voz se generó correctamente, pero el paisaje sonoro no estuvo disponible en este intento.";
+        }
       }
 
       setCurrentTime(0);
@@ -264,6 +284,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
         voiceUrl,
         voiceModel,
         soundscapeUrl,
+        soundscapeWarning,
         usedVision: Boolean(scriptData.usedVision),
         provider: scriptData.provider || "builtin",
       });
@@ -298,7 +319,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                 key={preset.id}
                 type="button"
                 onClick={() => applyPreset(preset.id)}
-                className={`relative overflow-hidden rounded-2xl border p-4 pt-5 text-left transition ${
+                className={`relative flex h-full w-full flex-col items-start justify-start overflow-hidden rounded-2xl border p-4 pt-5 text-left transition ${
                   active
                     ? "border-[#1D3B7A] bg-white shadow-md shadow-[#122347]/10 ring-1 ring-[#1D3B7A]/25"
                     : "border-[#E5DACB] bg-white/85 hover:-translate-y-0.5 hover:border-[#CBBDA7] hover:bg-white hover:shadow-sm"
@@ -335,7 +356,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
 
       {/* Studio Form */}
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-        <section className="space-y-4 rounded-3xl border border-[#E7E2D8] bg-white p-6 shadow-sm">
+        <section className="space-y-4 rounded-3xl border border-[#E5DACB] bg-white p-6 shadow-sm">
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#64748B]">
               Nombre del negocio o lugar
@@ -345,7 +366,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ej. Pupusería La Ceiba"
-              className="w-full rounded-xl border border-[#D8D1C5] bg-[#FAF7F2] px-4 py-2.5 text-sm font-medium text-[#0F172A] outline-none transition focus:border-[#0D9488] focus:bg-white"
+              className="w-full rounded-xl border border-[#D9CCB9] bg-[#FAF6EE] px-4 py-2.5 text-sm font-medium text-[#111827] outline-none transition focus:border-[#1D3B7A] focus:bg-white"
             />
           </div>
 
@@ -358,19 +379,19 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
               value={rawContent}
               onChange={(e) => setRawContent(e.target.value)}
               placeholder="Pega platillos, precios, horarios o qué hace especial a tu negocio..."
-              className="w-full rounded-xl border border-[#D8D1C5] bg-[#FAF7F2] px-4 py-3 text-sm text-[#0F172A] outline-none transition focus:border-[#0D9488] focus:bg-white"
+              className="w-full rounded-xl border border-[#D9CCB9] bg-[#FAF6EE] px-4 py-3 text-sm text-[#111827] outline-none transition focus:border-[#1D3B7A] focus:bg-white"
             />
           </div>
 
           {/* Optional Menu Photo Upload */}
-          <div className="rounded-2xl border border-dashed border-[#D8D1C5] bg-[#FAF7F2] p-4">
+          <div className="rounded-2xl border border-dashed border-[#D9CCB9] bg-[#FAF6EE] p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0D9488] shadow-sm ring-1 ring-[#E7E2D8]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0D9488] shadow-sm ring-1 ring-[#E5DACB]">
                   <ImagePlus className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-[#0F172A]">
+                  <p className="text-sm font-semibold text-[#122347]">
                     Foto del menú o folleto (opcional)
                   </p>
                   <p className="text-xs text-[#64748B]">
@@ -380,7 +401,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                   </p>
                 </div>
               </div>
-              <label className="cursor-pointer rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A] ring-1 ring-[#D8D1C5] transition hover:bg-[#F1ECE3]">
+              <label className="cursor-pointer rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-[#122347] ring-1 ring-[#D9CCB9] transition hover:bg-[#F2EAE0]">
                 Subir imagen
                 <input
                   type="file"
@@ -394,7 +415,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
             </div>
 
             {imagePreviewUrl && (
-              <div className="mt-3 flex items-center gap-3 rounded-xl bg-white p-2 ring-1 ring-[#E7E2D8]">
+              <div className="mt-3 flex items-center gap-3 rounded-xl bg-white p-2 ring-1 ring-[#E5DACB]">
                 <img
                   src={imagePreviewUrl}
                   alt="Vista previa del menú"
@@ -406,7 +427,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                 <button
                   type="button"
                   onClick={clearImage}
-                  className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#FAF7F2] hover:text-[#0F172A]"
+                  className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#FAF6EE] hover:text-[#122347]"
                   aria-label="Quitar imagen"
                 >
                   <X className="h-4 w-4" />
@@ -417,7 +438,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
         </section>
 
         {/* Format & Soundscape Options */}
-        <section className="flex flex-col justify-between space-y-5 rounded-3xl border border-[#E7E2D8] bg-white p-6 shadow-sm">
+        <section className="flex flex-col justify-between space-y-5 rounded-3xl border border-[#E5DACB] bg-white p-6 shadow-sm">
           <div className="space-y-5">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#64748B]">
@@ -426,7 +447,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
               <select
                 value={targetLang}
                 onChange={(e) => setTargetLang(e.target.value)}
-                className="w-full rounded-xl border border-[#D8D1C5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm font-semibold text-[#0F172A] outline-none transition focus:border-[#0D9488] focus:bg-white"
+                className="w-full rounded-xl border border-[#D9CCB9] bg-[#FAF6EE] px-3.5 py-2.5 text-sm font-semibold text-[#122347] outline-none transition focus:border-[#1D3B7A] focus:bg-white"
               >
                 {SUPPORTED_LANGUAGES.map((lang) => (
                   <option key={lang.code} value={lang.code}>
@@ -446,11 +467,11 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                   onClick={() => setFormat("dialogue")}
                   className={`rounded-2xl border p-3.5 text-left transition ${
                     format === "dialogue"
-                      ? "border-[#0D9488] bg-[#0D9488]/5 ring-1 ring-[#0D9488]/30"
-                      : "border-[#E7E2D8] bg-[#FAF7F2] hover:bg-white"
+                      ? "border-[#1D3B7A] bg-[#EBF0FA]/70 ring-1 ring-[#1D3B7A]/25"
+                      : "border-[#E5DACB] bg-[#FAF6EE] hover:bg-white"
                   }`}
                 >
-                  <p className="text-sm font-semibold text-[#0F172A]">
+                  <p className="text-sm font-semibold text-[#122347]">
                     Diálogo 2 Voces
                   </p>
                   <p className="mt-0.5 text-xs text-[#64748B]">
@@ -463,11 +484,11 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                   onClick={() => setFormat("narration")}
                   className={`rounded-2xl border p-3.5 text-left transition ${
                     format === "narration"
-                      ? "border-[#0D9488] bg-[#0D9488]/5 ring-1 ring-[#0D9488]/30"
-                      : "border-[#E7E2D8] bg-[#FAF7F2] hover:bg-white"
+                      ? "border-[#1D3B7A] bg-[#EBF0FA]/70 ring-1 ring-[#1D3B7A]/25"
+                      : "border-[#E5DACB] bg-[#FAF6EE] hover:bg-white"
                   }`}
                 >
-                  <p className="text-sm font-semibold text-[#0F172A]">
+                  <p className="text-sm font-semibold text-[#122347]">
                     Narración Expresiva
                   </p>
                   <p className="mt-0.5 text-xs text-[#64748B]">
@@ -477,9 +498,9 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
               </div>
             </div>
 
-            <div className="space-y-2.5 rounded-2xl border border-[#E7E2D8] bg-[#FAF7F2] p-4">
+            <div className="space-y-2.5 rounded-2xl border border-[#E5DACB] bg-[#FAF6EE] p-4">
               <label className="flex cursor-pointer items-center justify-between">
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
+                <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#122347]">
                   <Waves className="h-4 w-4 text-[#0D9488]" />
                   Incluir paisaje sonoro
                 </span>
@@ -487,7 +508,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                   type="checkbox"
                   checked={includeSoundscape}
                   onChange={(e) => setIncludeSoundscape(e.target.checked)}
-                  className="h-4 w-4 accent-[#0D9488]"
+                  className="h-4 w-4 accent-[#1D3B7A]"
                 />
               </label>
               {includeSoundscape && (
@@ -496,7 +517,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                   value={soundscapePrompt}
                   onChange={(e) => setSoundscapePrompt(e.target.value)}
                   placeholder="Describe el sonido ambiente (ej. olas del Pacífico, plática de terraza, pájaros de montaña)..."
-                  className="w-full rounded-xl border border-[#D8D1C5] bg-white px-3 py-2 text-xs text-[#334155] outline-none focus:border-[#0D9488]"
+                  className="w-full rounded-xl border border-[#D9CCB9] bg-white px-3 py-2 text-xs text-[#334155] outline-none focus:border-[#1D3B7A]"
                 />
               )}
             </div>
@@ -531,7 +552,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
 
       {/* Result Studio Card */}
       {guide && (
-        <section className="grid gap-6 rounded-3xl border border-[#E7E2D8] bg-white p-6 shadow-sm lg:grid-cols-[1.35fr_0.65fr]">
+        <section className="grid gap-6 rounded-3xl border border-[#E5DACB] bg-white p-6 shadow-sm lg:grid-cols-[1.35fr_0.65fr]">
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -540,16 +561,16 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                     {getLanguageByCode(guide.targetLang).flag}{" "}
                     {getLanguageByCode(guide.targetLang).label}
                   </span>
-                  <span className="rounded-md bg-[#FAF7F2] px-2 py-0.5 font-mono text-[11px] text-[#475569] ring-1 ring-[#E7E2D8]">
+                  <span className="rounded-md bg-[#FAF6EE] px-2 py-0.5 font-mono text-[11px] text-[#475569] ring-1 ring-[#E5DACB]">
                     {guide.voiceModel}
                   </span>
                   {guide.soundscapeUrl && (
-                    <span className="rounded-md bg-[#EA580C]/10 px-2 py-0.5 font-mono text-[11px] text-[#C2410C]">
+                    <span className="rounded-md bg-[#D95338]/10 px-2 py-0.5 font-mono text-[11px] text-[#B43D25]">
                       + Sound Effects
                     </span>
                   )}
                 </div>
-                <h3 className="mt-2 font-display text-2xl font-semibold text-[#0F172A]">
+                <h3 className="mt-2 font-display text-2xl font-semibold text-[#122347]">
                   {guide.title}
                 </h3>
               </div>
@@ -557,7 +578,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
               <a
                 href={guide.voiceUrl}
                 download={`vozlocal-${guide.targetLang}.mp3`}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8D1C5] bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A] transition hover:bg-[#FAF7F2]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9CCB9] bg-white px-3.5 py-2 text-xs font-semibold text-[#122347] transition hover:bg-[#FAF6EE]"
               >
                 <Download className="h-4 w-4" />
                 Descargar MP3
@@ -619,17 +640,17 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                       {formatSeconds(currentTime)} / {formatSeconds(duration)}
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-white/15">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#14B8A6] to-[#D95338] transition-all"
-                      style={{
-                        width:
-                          duration > 0
-                            ? `${Math.min(100, (currentTime / duration) * 100)}%`
-                            : "0%",
-                      }}
-                    />
-                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={duration > 0 ? duration : 1}
+                    step={0.1}
+                    value={Math.min(currentTime, duration > 0 ? duration : 1)}
+                    onChange={(e) => handleSeek(Number(e.target.value))}
+                    disabled={duration <= 0}
+                    aria-label="Posición de reproducción"
+                    className="sv-slider w-full cursor-pointer"
+                  />
                 </div>
               </div>
 
@@ -665,6 +686,12 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
               </div>
             </div>
 
+            {guide.soundscapeWarning && (
+              <p className="rounded-xl border border-[#B8732A]/30 bg-[#B8732A]/10 px-3.5 py-2.5 text-xs text-[#78350F]">
+                {guide.soundscapeWarning}
+              </p>
+            )}
+
             {/* Transcript */}
             <div className="space-y-2.5">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
@@ -677,25 +704,25 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                       key={`${turn.speaker}-${idx}`}
                       className={`rounded-2xl px-4 py-3 text-sm ${
                         turn.speaker === "host"
-                          ? "border border-[#0D9488]/20 bg-[#0D9488]/[0.04]"
-                          : "border border-[#EA580C]/20 bg-[#EA580C]/[0.04]"
+                          ? "border border-[#1D3B7A]/20 bg-[#EBF0FA]/55"
+                          : "border border-[#D95338]/20 bg-[#D95338]/[0.05]"
                       }`}
                     >
                       <span
                         className={`mb-1 block text-[11px] font-semibold uppercase tracking-wider ${
                           turn.speaker === "host"
-                            ? "text-[#0F766E]"
-                            : "text-[#C2410C]"
+                            ? "text-[#1D3B7A]"
+                            : "text-[#B43D25]"
                         }`}
                       >
                         {turn.speaker === "host" ? "Anfitrión" : "Visitante"}
                       </span>
-                      <p className="text-[#1E293B]">{turn.text}</p>
+                      <p className="text-[#111827]">{turn.text}</p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="rounded-2xl border border-[#E7E2D8] bg-[#FAF7F2] p-4 text-sm leading-relaxed text-[#1E293B]">
+                <div className="rounded-2xl border border-[#E5DACB] bg-[#FAF6EE] p-4 text-sm leading-relaxed text-[#111827]">
                   {guide.narration}
                 </div>
               )}

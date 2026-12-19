@@ -41,7 +41,7 @@ export const EL_SALVADOR_PRESETS: TourismPreset[] = [
 - Ambiente familiar con mesas al aire libre y preparación a la vista.`,
     soundscapePrompt:
       "Warm bustling evening street food patio in Central America, gentle griddle sizzling, soft distant acoustic guitar and relaxed family chatter",
-    accentColor: "#EA580C",
+    accentColor: "#D95338",
   },
   {
     id: "surf-el-tunco",
@@ -67,7 +67,7 @@ export const EL_SALVADOR_PRESETS: TourismPreset[] = [
 - Bolsas de café recién tostado disponibles para llevar en grano o molido.`,
     soundscapePrompt:
       "Calm misty mountain coffee farm morning, soft birdsong in pine trees, gentle breeze through leaves, quiet ceramic coffee pour",
-    accentColor: "#B45309",
+    accentColor: "#B8732A",
   },
   {
     id: "centro-ilamatepec",
@@ -80,7 +80,7 @@ export const EL_SALVADOR_PRESETS: TourismPreset[] = [
 - Por la tarde, paseo cultural por el Centro Histórico de San Salvador, bibliotecas y plazas iluminadas.`,
     soundscapePrompt:
       "Soft brisk mountain wind across a volcanic crater overlook, occasional distant birdsong and calm wide open atmosphere",
-    accentColor: "#0F766E",
+    accentColor: "#1D3B7A",
   },
 ];
 

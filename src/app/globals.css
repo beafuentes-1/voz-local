@@ -1,13 +1,29 @@
 @import "tailwindcss";
 
+:root {
+  --sv-anil-deep: #122347;
+  --sv-anil: #1d3b7a;
+  --sv-anil-soft: #ebf0fa;
+  --sv-crater: #0d9488;
+  --sv-crater-bright: #14b8a6;
+  --sv-sunset: #d95338;
+  --sv-cafe-oro: #b8732a;
+  --sv-pergamino: #faf6ee;
+  --sv-arena: #f2eae0;
+  --sv-borde: #e5dacb;
+  --sv-basalto: #111827;
+}
+
 @theme inline {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @keyframes eq-bounce {
-  0%, 100% {
-    transform: scaleY(0.3);
+  0%,
+  100% {
+    transform: scaleY(0.28);
   }
   50% {
     transform: scaleY(1);
@@ -16,21 +32,86 @@
 
 .eq-bar {
   transform-origin: bottom;
-  animation: eq-bounce 0.9s ease-in-out infinite;
+  animation: eq-bounce 0.85s ease-in-out infinite;
 }
 
 .eq-bar:nth-child(2) {
-  animation-delay: 0.15s;
+  animation-delay: 0.14s;
 }
 
 .eq-bar:nth-child(3) {
-  animation-delay: 0.3s;
+  animation-delay: 0.28s;
 }
 
 .eq-bar:nth-child(4) {
-  animation-delay: 0.45s;
+  animation-delay: 0.42s;
 }
 
 .eq-bar:nth-child(5) {
-  animation-delay: 0.6s;
+  animation-delay: 0.56s;
+}
+
+@keyframes mic-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(217, 83, 56, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(217, 83, 56, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(217, 83, 56, 0);
+  }
+}
+
+.mic-ripple {
+  animation: mic-pulse 1.6s ease-out infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up {
+  animation: fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Custom studio range sliders */
+.sv-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18);
+  outline: none;
+}
+
+.sv-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #faf6ee;
+  border: 2px solid #14b8a6;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.sv-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.sv-slider-sunset::-webkit-slider-thumb {
+  border-color: #d95338;
+}
+
+.sv-slider:disabled {
+  opacity: 0.35;
 }

@@ -312,9 +312,9 @@ export function LiveCounterTab({
   return (
     <div className="space-y-6">
       {/* Control Strip */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-[#E7E2D8] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border border-[#E5DACB] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 rounded-xl bg-[#FAF7F2] px-3 py-2 text-sm font-medium text-[#0F172A]">
+          <div className="flex items-center gap-2 rounded-xl border border-[#1D3B7A]/15 bg-[#EBF0FA] px-3 py-2 text-sm font-semibold text-[#122347]">
             <span>🇸🇻</span>
             <span>Español</span>
           </div>
@@ -324,7 +324,7 @@ export function LiveCounterTab({
             <select
               value={visitorLang}
               onChange={(e) => setVisitorLang(e.target.value)}
-              className="rounded-xl border border-[#D8D1C5] bg-white px-3 py-2 text-sm font-semibold text-[#0F172A] outline-none transition focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/20"
+              className="rounded-xl border border-[#D9CCB9] bg-white px-3 py-2 text-sm font-semibold text-[#122347] outline-none transition focus:border-[#1D3B7A] focus:ring-2 focus:ring-[#1D3B7A]/15"
             >
               {VISITOR_LANGUAGES.map((lang) => (
                 <option key={lang.code} value={lang.code}>
@@ -393,18 +393,22 @@ export function LiveCounterTab({
       {/* Dual Counter Cards */}
       <div className="grid gap-5 md:grid-cols-2">
         {/* Host Card */}
-        <section className="flex flex-col justify-between rounded-3xl border border-[#E7E2D8] bg-white p-6 shadow-sm">
+        <section className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#E5DACB] bg-white p-6 shadow-sm">
+          <div
+            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#122347] via-[#1D3B7A] to-[#0D9488]"
+            aria-hidden="true"
+          />
           <div>
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex items-center justify-between pt-1">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#0D9488]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1D3B7A]">
                   Anfitrión local
                 </p>
-                <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
+                <h2 className="font-display text-2xl font-semibold text-[#122347]">
                   🇸🇻 Hablas Español
                 </h2>
               </div>
-              <span className="rounded-full bg-[#0D9488]/10 px-2.5 py-1 text-[11px] font-semibold text-[#0F766E]">
+              <span className="rounded-full border border-[#1D3B7A]/15 bg-[#EBF0FA] px-2.5 py-1 text-[11px] font-semibold text-[#1D3B7A]">
                 → {visitorLanguage.flag} {visitorLanguage.label}
               </span>
             </div>
@@ -415,8 +419,8 @@ export function LiveCounterTab({
               disabled={(busyRole !== null) || (recordingRole !== null && recordingRole !== "host")}
               className={`group flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-5 text-base font-semibold transition disabled:opacity-50 ${
                 recordingRole === "host"
-                  ? "bg-[#EA580C] text-white shadow-lg shadow-[#EA580C]/25"
-                  : "bg-[#0D9488] text-white shadow-md shadow-[#0D9488]/20 hover:bg-[#0F766E]"
+                  ? "mic-ripple bg-[#D95338] text-white shadow-lg shadow-[#D95338]/25"
+                  : "bg-[#122347] text-[#FAF6EE] shadow-md shadow-[#122347]/20 hover:bg-[#1D3B7A]"
               }`}
             >
               {busyRole === "host" ? (
@@ -493,18 +497,22 @@ export function LiveCounterTab({
         </section>
 
         {/* Visitor Card */}
-        <section className="flex flex-col justify-between rounded-3xl border border-[#E7E2D8] bg-white p-6 shadow-sm">
+        <section className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#E5DACB] bg-white p-6 shadow-sm">
+          <div
+            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#D95338] via-[#E17347] to-[#B8732A]"
+            aria-hidden="true"
+          />
           <div>
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex items-center justify-between pt-1">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#EA580C]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D95338]">
                   Visitante internacional
                 </p>
-                <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
+                <h2 className="font-display text-2xl font-semibold text-[#122347]">
                   {visitorLanguage.flag} Habla {visitorLanguage.label}
                 </h2>
               </div>
-              <span className="rounded-full bg-[#EA580C]/10 px-2.5 py-1 text-[11px] font-semibold text-[#C2410C]">
+              <span className="rounded-full border border-[#D95338]/20 bg-[#D95338]/10 px-2.5 py-1 text-[11px] font-semibold text-[#B43D25]">
                 → 🇸🇻 Español
               </span>
             </div>
@@ -515,8 +523,8 @@ export function LiveCounterTab({
               disabled={(busyRole !== null) || (recordingRole !== null && recordingRole !== "visitor")}
               className={`group flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-5 text-base font-semibold transition disabled:opacity-50 ${
                 recordingRole === "visitor"
-                  ? "bg-[#0F172A] text-white shadow-lg"
-                  : "bg-[#EA580C] text-white shadow-md shadow-[#EA580C]/20 hover:bg-[#C2410C]"
+                  ? "mic-ripple bg-[#122347] text-white shadow-lg"
+                  : "bg-[#D95338] text-white shadow-md shadow-[#D95338]/25 hover:bg-[#C2452B]"
               }`}
             >
               {busyRole === "visitor" ? (
@@ -594,21 +602,21 @@ export function LiveCounterTab({
       </div>
 
       {/* Live Bilingual Transcript */}
-      <section className="rounded-3xl border border-[#E7E2D8] bg-white p-6 shadow-sm">
+      <section className="rounded-3xl border border-[#E5DACB] bg-white p-6 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h3 className="font-display text-xl font-semibold text-[#0F172A]">
+            <h3 className="font-display text-xl font-semibold text-[#122347]">
               Conversación en vivo
             </h3>
             <p className="text-xs text-[#64748B]">
-              Subtítulos bilingües instantáneos con audio listo para repetir
+              Subtítulos bilingües de alta legibilidad para mostrar en el mostrador
             </p>
           </div>
           {turns.length > 0 && (
             <button
               type="button"
               onClick={clearConversation}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E2D8] px-3 py-1.5 text-xs font-medium text-[#64748B] transition hover:bg-[#FAF7F2] hover:text-[#0F172A]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5DACB] px-3 py-1.5 text-xs font-medium text-[#64748B] transition hover:bg-[#FAF6EE] hover:text-[#122347]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Limpiar
@@ -617,12 +625,12 @@ export function LiveCounterTab({
         </div>
 
         {turns.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#D8D1C5] bg-[#FAF7F2] px-6 py-10 text-center">
-            <p className="text-sm font-medium text-[#475569]">
+          <div className="rounded-2xl border border-dashed border-[#D9CCB9] bg-[#FAF6EE] px-6 py-10 text-center">
+            <p className="text-sm font-semibold text-[#122347]">
               Graba un mensaje o toca una frase rápida para iniciar la traducción.
             </p>
-            <p className="mt-1 text-xs text-[#94A3B8]">
-              Flujo activo: Scribe v3 (voz a texto) → Traducción → Eleven v4 Turbo (texto a voz)
+            <p className="mt-1 font-mono text-[11px] text-[#64748B]">
+              Scribe v3 → Traducción de hospitalidad → Eleven v4 Turbo
             </p>
           </div>
         ) : (
@@ -635,44 +643,45 @@ export function LiveCounterTab({
               return (
                 <article
                   key={turn.id}
-                  className={`rounded-2xl border p-4 transition ${
+                  className={`fade-up rounded-2xl border p-5 transition ${
                     isHost
-                      ? "border-[#0D9488]/25 bg-[#0D9488]/[0.04]"
-                      : "border-[#EA580C]/25 bg-[#EA580C]/[0.04]"
+                      ? "border-[#1D3B7A]/20 bg-[#EBF0FA]/55"
+                      : "border-[#D95338]/20 bg-[#D95338]/[0.05]"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span
-                          className={`rounded-full px-2 py-0.5 font-semibold ${
+                          className={`rounded-full px-2.5 py-0.5 font-semibold ${
                             isHost
-                              ? "bg-[#0D9488]/15 text-[#0F766E]"
-                              : "bg-[#EA580C]/15 text-[#C2410C]"
+                              ? "bg-[#122347] text-[#FAF6EE]"
+                              : "bg-[#D95338] text-white"
                           }`}
                         >
                           {isHost ? "Anfitrión" : "Visitante"} · {src.flag} → {tgt.flag}
                         </span>
-                        <span className="text-[#94A3B8]">{turn.createdAt}</span>
-                        <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#64748B] ring-1 ring-[#E7E2D8]">
+                        <span className="text-[#64748B]">{turn.createdAt}</span>
+                        <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#475569] ring-1 ring-[#E5DACB]">
                           {turn.latencyMs} ms
                         </span>
                         {turn.sttModel && (
-                          <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#64748B] ring-1 ring-[#E7E2D8]">
+                          <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#475569] ring-1 ring-[#E5DACB]">
                             {turn.sttModel}
                           </span>
                         )}
                         {turn.ttsModel && (
-                          <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#0F766E] ring-1 ring-[#0D9488]/20">
+                          <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#0D9488] ring-1 ring-[#0D9488]/25">
                             {turn.ttsModel}
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-[#64748B]">
-                        <strong className="font-medium">Original:</strong> {turn.originalText}
+                      <p className="text-xs text-[#475569]">
+                        <strong className="font-semibold text-[#122347]">Original:</strong>{" "}
+                        {turn.originalText}
                       </p>
-                      <p className="text-base font-semibold text-[#0F172A]">
+                      <p className="font-display text-xl font-semibold leading-snug text-[#111827] sm:text-2xl">
                         {turn.translatedText}
                       </p>
                     </div>
@@ -684,14 +693,26 @@ export function LiveCounterTab({
                           ? stopPlayback()
                           : playTurnAudio(turn.id, turn.audioUrl)
                       }
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                      className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                         isPlaying
-                          ? "bg-[#0F172A] text-white"
-                          : "bg-white text-[#0F172A] ring-1 ring-[#D8D1C5] hover:bg-[#FAF7F2]"
+                          ? "bg-[#122347] text-white shadow-sm"
+                          : "bg-white text-[#122347] ring-1 ring-[#D9CCB9] hover:bg-[#FAF6EE]"
                       }`}
                     >
-                      <Volume2 className="h-4 w-4" />
-                      {isPlaying ? "Reproduciendo..." : "Escuchar"}
+                      {isPlaying ? (
+                        <span className="flex h-3.5 items-end gap-0.5">
+                          {[1, 2, 3].map((n) => (
+                            <span
+                              key={n}
+                              className="eq-bar w-0.5 rounded-full bg-[#14B8A6]"
+                              style={{ height: `${6 + n * 3}px` }}
+                            />
+                          ))}
+                        </span>
+                      ) : (
+                        <Volume2 className="h-4 w-4 text-[#0D9488]" />
+                      )}
+                      {isPlaying ? "Reproduciendo" : "Escuchar"}
                     </button>
                   </div>
                 </article>

@@ -34,6 +34,10 @@ All user-facing copy, presets, and live flows are presented in natural Spanish t
 | Ambient soundscapes | `/v1/sound-generation` | Optional layer; voice output succeeds independently |
 | Clip dubbing | `/v1/dubbing` | Async job polling + audio streaming endpoint |
 
+## Brand System
+
+See [BRAND.md](BRAND.md) for the **"Añil, Volcán y Pacífico"** visual identity, El Salvador-inspired color tokens, typography pairing, logo anatomy, and hospitality voice guidelines. Also viewable directly inside the app via the **Identidad** button in the header.
+
 ## Project Structure
 
 ```text

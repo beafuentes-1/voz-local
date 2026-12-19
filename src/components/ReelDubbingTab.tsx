@@ -241,9 +241,13 @@ export function ReelDubbingTab() {
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         {/* Input Card */}
-        <section className="space-y-5 rounded-3xl border border-[#E7E2D8] bg-white p-6 shadow-sm">
-          <div>
-            <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
+        <section className="relative space-y-5 overflow-hidden rounded-3xl border border-[#E5DACB] bg-white p-6 shadow-sm">
+          <div
+            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#122347] via-[#0D9488] to-[#D95338]"
+            aria-hidden="true"
+          />
+          <div className="pt-1">
+            <h2 className="font-display text-2xl font-semibold text-[#122347]">
               Doblaje de reels y promos
             </h2>
             <p className="mt-1 text-sm text-[#64748B]">
@@ -286,8 +290,8 @@ export function ReelDubbingTab() {
                 disabled={stage === "uploading" || stage === "dubbing"}
                 className={`inline-flex items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-sm font-semibold text-white transition disabled:opacity-50 ${
                   isRecording
-                    ? "bg-[#EA580C] shadow-lg shadow-[#EA580C]/25"
-                    : "bg-[#0F172A] hover:bg-[#1E293B]"
+                    ? "mic-ripple bg-[#D95338] shadow-lg shadow-[#D95338]/25"
+                    : "bg-[#122347] hover:bg-[#1D3B7A]"
                 }`}
               >
                 {isRecording ? (
@@ -448,7 +452,7 @@ export function ReelDubbingTab() {
             type="button"
             onClick={() => void startDubbing()}
             disabled={!selectedFile || stage === "uploading" || stage === "dubbing"}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#EA580C] px-5 py-4 text-base font-semibold text-white shadow-md shadow-[#EA580C]/20 transition hover:bg-[#C2410C] disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#D95338] px-5 py-4 text-base font-semibold text-white shadow-md shadow-[#D95338]/25 transition hover:bg-[#C2452B] disabled:opacity-50"
           >
             {stage === "uploading" || stage === "dubbing" ? (
               <>

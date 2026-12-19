@@ -16,6 +16,11 @@ import {
 } from "lucide-react";
 import { formatSeconds } from "@/lib/audio";
 import {
+  AnilWovenDivider,
+  BrandMark,
+  TopographicBackdrop,
+} from "@/components/BrandMark";
+import {
   EL_SALVADOR_PRESETS,
   SUPPORTED_LANGUAGES,
   getLanguageByCode,
@@ -293,22 +298,29 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                 key={preset.id}
                 type="button"
                 onClick={() => applyPreset(preset.id)}
-                className={`rounded-2xl border p-4 text-left transition ${
+                className={`relative overflow-hidden rounded-2xl border p-4 pt-5 text-left transition ${
                   active
-                    ? "border-[#0D9488] bg-white shadow-md shadow-[#0D9488]/10 ring-1 ring-[#0D9488]/30"
-                    : "border-[#E7E2D8] bg-white/80 hover:border-[#C7BFB2] hover:bg-white"
+                    ? "border-[#1D3B7A] bg-white shadow-md shadow-[#122347]/10 ring-1 ring-[#1D3B7A]/25"
+                    : "border-[#E5DACB] bg-white/85 hover:-translate-y-0.5 hover:border-[#CBBDA7] hover:bg-white hover:shadow-sm"
                 }`}
               >
-                <div className="mb-2 flex items-center justify-between">
+                <span
+                  className="absolute inset-x-0 top-0 h-1.5"
+                  style={{ backgroundColor: preset.accentColor }}
+                  aria-hidden="true"
+                />
+                <div className="mb-2 flex items-center justify-between gap-2">
                   <span
-                    className="inline-block h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: preset.accentColor }}
-                  />
-                  <span className="text-[11px] font-medium text-[#64748B]">
+                    className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                    style={{
+                      backgroundColor: `${preset.accentColor}1A`,
+                      color: preset.accentColor,
+                    }}
+                  >
                     {preset.category}
                   </span>
                 </div>
-                <p className="font-display text-base font-semibold text-[#0F172A]">
+                <p className="font-display text-base font-semibold text-[#122347]">
                   {preset.title}
                 </p>
                 <p className="mt-1 inline-flex items-center gap-1 text-xs text-[#64748B]">
@@ -494,7 +506,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
             type="button"
             onClick={() => void handleGenerate()}
             disabled={isGenerating}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0D9488] px-5 py-4 text-base font-semibold text-white shadow-md shadow-[#0D9488]/20 transition hover:bg-[#0F766E] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#122347] px-5 py-4 text-base font-semibold text-[#FAF6EE] shadow-md shadow-[#122347]/20 transition hover:bg-[#1D3B7A] disabled:opacity-60"
           >
             {isGenerating ? (
               <>
@@ -552,8 +564,9 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
               </a>
             </div>
 
-            {/* Dual-Track Mixer */}
-            <div className="rounded-2xl bg-[#0F172A] p-5 text-white">
+            {/* Dual-Track Mixer Console */}
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#122347] via-[#152B56] to-[#0F172A] p-5 text-white shadow-lg shadow-[#122347]/20">
+              <TopographicBackdrop className="absolute inset-0 h-full w-full text-white opacity-[0.06]" />
               <audio
                 ref={voiceAudioRef}
                 src={guide.voiceUrl}
@@ -568,11 +581,11 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                 <audio ref={ambientAudioRef} src={guide.soundscapeUrl} loop />
               )}
 
-              <div className="flex items-center gap-4">
+              <div className="relative flex items-center gap-4">
                 <button
                   type="button"
                   onClick={toggleMixedPlayback}
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0D9488] text-white transition hover:bg-[#14B8A6]"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#14B8A6] text-[#122347] shadow-md shadow-[#14B8A6]/30 transition hover:bg-[#2DD4BF]"
                   aria-label={isPlaying ? "Pausar" : "Reproducir mezcla"}
                 >
                   {isPlaying ? (
@@ -583,17 +596,32 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                 </button>
 
                 <div className="flex-1 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-slate-300">
-                    <span>
-                      {isPlaying ? "Reproduciendo mezcla..." : "Listo para escuchar"}
+                  <div className="flex items-center justify-between text-xs text-slate-200">
+                    <span className="inline-flex items-center gap-2 font-medium">
+                      {isPlaying ? (
+                        <>
+                          <span className="flex h-3.5 items-end gap-0.5">
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <span
+                                key={n}
+                                className="eq-bar w-0.5 rounded-full bg-[#14B8A6]"
+                                style={{ height: `${5 + (n % 3) * 4}px` }}
+                              />
+                            ))}
+                          </span>
+                          Reproduciendo mezcla...
+                        </>
+                      ) : (
+                        "Consola lista · Voz + ambiente"
+                      )}
                     </span>
-                    <span className="font-mono">
+                    <span className="font-mono text-[11px]">
                       {formatSeconds(currentTime)} / {formatSeconds(duration)}
                     </span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-white/15">
                     <div
-                      className="h-full rounded-full bg-[#14B8A6] transition-all"
+                      className="h-full rounded-full bg-gradient-to-r from-[#14B8A6] to-[#D95338] transition-all"
                       style={{
                         width:
                           duration > 0
@@ -605,10 +633,10 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                 </div>
               </div>
 
-              <div className="mt-4 grid gap-4 border-t border-white/10 pt-4 sm:grid-cols-2">
-                <label className="flex items-center gap-3 text-xs text-slate-300">
+              <div className="relative mt-4 grid gap-4 border-t border-white/10 pt-4 sm:grid-cols-2">
+                <label className="flex items-center gap-3 text-xs text-slate-200">
                   <Volume2 className="h-4 w-4 text-[#14B8A6]" />
-                  <span className="w-16">Voz</span>
+                  <span className="w-16 font-medium">Voz</span>
                   <input
                     type="range"
                     min={0}
@@ -616,13 +644,13 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                     step={0.05}
                     value={voiceVolume}
                     onChange={(e) => setVoiceVolume(Number(e.target.value))}
-                    className="flex-1 accent-[#14B8A6]"
+                    className="sv-slider flex-1"
                   />
                 </label>
 
-                <label className="flex items-center gap-3 text-xs text-slate-300">
-                  <Waves className="h-4 w-4 text-[#FB923C]" />
-                  <span className="w-16">Ambiente</span>
+                <label className="flex items-center gap-3 text-xs text-slate-200">
+                  <Waves className="h-4 w-4 text-[#D95338]" />
+                  <span className="w-16 font-medium">Ambiente</span>
                   <input
                     type="range"
                     min={0}
@@ -631,7 +659,7 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
                     value={ambientVolume}
                     disabled={!guide.soundscapeUrl}
                     onChange={(e) => setAmbientVolume(Number(e.target.value))}
-                    className="flex-1 accent-[#FB923C] disabled:opacity-40"
+                    className="sv-slider sv-slider-sunset flex-1"
                   />
                 </label>
               </div>
@@ -674,44 +702,51 @@ export function AudioGuideTab({ llmProvider }: AudioGuideTabProps) {
             </div>
           </div>
 
-          {/* Table QR Preview Card */}
-          <aside className="flex flex-col items-center justify-center rounded-3xl border border-[#E7E2D8] bg-[#FAF7F2] p-6 text-center">
-            <div className="w-full max-w-[260px] rounded-[28px] border border-[#D8D1C5] bg-white p-5 shadow-lg">
-              <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#E7E2D8]" />
-              <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#0D9488]/10 px-2.5 py-1 text-[11px] font-semibold text-[#0F766E]">
-                <QrCode className="h-3.5 w-3.5" />
-                QR de mesa · Vista previa
-              </div>
-              <p className="font-display text-lg font-semibold text-[#0F172A]">
-                {guide.title}
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#64748B]">
-                {guide.summary}
-              </p>
-
-              <div className="my-4 flex justify-center">
-                <div className="grid grid-cols-5 gap-1 rounded-2xl border border-[#E7E2D8] bg-[#FAF7F2] p-3">
-                  {[
-                    1, 1, 1, 0, 1,
-                    1, 0, 1, 1, 0,
-                    1, 1, 0, 1, 1,
-                    0, 1, 1, 0, 1,
-                    1, 0, 1, 1, 1,
-                  ].map((filled, idx) => (
-                    <span
-                      key={idx}
-                      className={`h-3 w-3 rounded-[2px] ${
-                        filled ? "bg-[#0F172A]" : "bg-transparent"
-                      }`}
-                    />
-                  ))}
+          {/* Table Tent QR Preview Card */}
+          <aside className="flex flex-col items-center justify-center rounded-3xl border border-[#E5DACB] bg-[#F2EAE0]/65 p-6 text-center">
+            <div className="w-full max-w-[270px] overflow-hidden rounded-[26px] border border-[#D9CCB9] bg-white shadow-xl shadow-[#122347]/10">
+              <AnilWovenDivider className="h-1.5 w-full" />
+              <div className="p-5">
+                <div className="mb-3 flex items-center justify-between">
+                  <BrandMark className="h-7 w-7" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EBF0FA] px-2.5 py-1 text-[10px] font-semibold text-[#1D3B7A]">
+                    <QrCode className="h-3 w-3" />
+                    QR de mesa
+                  </span>
                 </div>
-              </div>
+                <p className="font-display text-lg font-semibold text-[#122347]">
+                  {guide.title}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#64748B]">
+                  {guide.summary}
+                </p>
 
-              <p className="text-[11px] font-medium text-[#475569]">
-                Escanea para escuchar en{" "}
-                <strong>{getLanguageByCode(guide.targetLang).nativeLabel}</strong>
-              </p>
+                <div className="my-4 flex justify-center">
+                  <div className="grid grid-cols-5 gap-1 rounded-2xl border border-[#E5DACB] bg-[#FAF6EE] p-3">
+                    {[
+                      1, 1, 1, 0, 1,
+                      1, 0, 1, 1, 0,
+                      1, 1, 0, 1, 1,
+                      0, 1, 1, 0, 1,
+                      1, 0, 1, 1, 1,
+                    ].map((filled, idx) => (
+                      <span
+                        key={idx}
+                        className={`h-3 w-3 rounded-[2px] ${
+                          filled ? "bg-[#122347]" : "bg-transparent"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <p className="text-[11px] font-medium text-[#475569]">
+                  Escanea y escucha en{" "}
+                  <strong className="text-[#122347]">
+                    {getLanguageByCode(guide.targetLang).nativeLabel}
+                  </strong>
+                </p>
+              </div>
             </div>
           </aside>
         </section>

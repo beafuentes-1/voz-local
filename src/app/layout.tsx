@@ -23,10 +23,10 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body className="min-h-screen bg-[#FAF7F2] font-sans text-[#0F172A] antialiased selection:bg-[#0D9488]/20 selection:text-[#0F172A]">
+      <body className="min-h-screen bg-[#FAF6EE] font-sans text-[#111827] antialiased selection:bg-[#1D3B7A]/15 selection:text-[#122347]">
         {children}
       </body>
     </html>

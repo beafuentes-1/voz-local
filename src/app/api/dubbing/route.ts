@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import { createDubbingJob } from "@/lib/elevenlabs";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
+
+export const maxDuration = 60;
+const MAX_CLIP_BYTES = 4.5 * 1024 * 1024;
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(request, { bucket: "dubbing", maxRequests: 8 });
+  if (!rate.allowed) return rateLimitResponse(rate.retryAfterSec);
+
   try {
     const formData = await request.formData();
     const file = formData.get("file");
@@ -12,6 +19,15 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Sube o graba un clip de audio o video." },
         { status: 400 },
+      );
+    }
+    if (file.size > MAX_CLIP_BYTES) {
+      return NextResponse.json(
+        {
+          error:
+            "El clip supera el límite de 4.5 MB. Usa un clip de 5 a 25 segundos.",
+        },
+        { status: 413 },
       );
     }
 

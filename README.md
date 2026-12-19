@@ -103,6 +103,19 @@ voz-local/
    ```
    Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+## Deploy to Vercel
+
+VozLocal works cleanly on Vercel while keeping the GitHub repository private:
+
+1. Open [vercel.com/new](https://vercel.com/new) and import the `voz-local` repository.
+2. Add your environment variables under **Project Settings → Environment Variables**:
+   - `ELEVENLABS_API_KEY` *(required)*
+   - `OPENAI_API_KEY` or `GEMINI_API_KEY` *(optional — richer translation & menu photo vision)*
+   - `RATE_LIMIT_MAX_REQUESTS` *(optional — overrides default per-IP 10-minute window limit)*
+3. Click **Deploy**. Vercel provides automatic HTTPS (required for browser microphone recording).
+
+API routes set `maxDuration = 60` for long-form dialogue/dubbing requests, enforce per-IP sliding-window rate limiting (`429`), and validate upload sizes (`4.5 MB` max).
+
 ## Scripts
 
 - `npm run dev` — Start the Next.js development server.

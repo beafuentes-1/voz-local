@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { translateText } from "@/lib/translate";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
+
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(request, { bucket: "text", maxRequests: 60 });
+  if (!rate.allowed) return rateLimitResponse(rate.retryAfterSec);
+
   try {
     const body = (await request.json()) as {
       text?: unknown;

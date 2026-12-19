@@ -70,6 +70,14 @@ export function ReelDubbingTab() {
   }
 
   function registerFile(file: File) {
+    const MAX_CLIP_BYTES = 4.5 * 1024 * 1024;
+    if (file.size > MAX_CLIP_BYTES) {
+      setErrorMsg(
+        "El archivo supera el límite de 4.5 MB. Sube un clip más corto (5 a 25 segundos).",
+      );
+      return;
+    }
+
     stopPolling();
     setSelectedFile(file);
     setDubbedAudioUrl(null);

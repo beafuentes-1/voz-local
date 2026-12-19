@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import { synthesizeSpeech } from "@/lib/elevenlabs";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
+
+export const maxDuration = 60;
+const MAX_TTS_CHARS = 1500;
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(request, { bucket: "audio", maxRequests: 40 });
+  if (!rate.allowed) return rateLimitResponse(rate.retryAfterSec);
+
   try {
     const body = (await request.json()) as {
       text?: unknown;
@@ -14,6 +21,12 @@ export async function POST(request: Request) {
     if (!text) {
       return NextResponse.json(
         { error: "El texto para síntesis de voz es obligatorio." },
+        { status: 400 },
+      );
+    }
+    if (text.length > MAX_TTS_CHARS) {
+      return NextResponse.json(
+        { error: "El texto supera el límite permitido (1,500 caracteres)." },
         { status: 400 },
       );
     }

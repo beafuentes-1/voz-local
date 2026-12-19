@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import { generateSoundEffect } from "@/lib/elevenlabs";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
+
+export const maxDuration = 60;
+const MAX_PROMPT_CHARS = 500;
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(request, { bucket: "audio", maxRequests: 40 });
+  if (!rate.allowed) return rateLimitResponse(rate.retryAfterSec);
+
   try {
     const body = (await request.json()) as {
       prompt?: unknown;
@@ -12,6 +19,15 @@ export async function POST(request: Request) {
     if (!prompt) {
       return NextResponse.json(
         { error: "Describe el ambiente sonoro que deseas generar." },
+        { status: 400 },
+      );
+    }
+    if (prompt.length > MAX_PROMPT_CHARS) {
+      return NextResponse.json(
+        {
+          error:
+            "La descripción del ambiente supera el límite (500 caracteres).",
+        },
         { status: 400 },
       );
     }

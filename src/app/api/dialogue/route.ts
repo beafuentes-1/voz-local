@@ -4,8 +4,16 @@ import {
   DEFAULT_HOST_VOICE_ID,
   synthesizeDialogue,
 } from "@/lib/elevenlabs";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
+
+export const maxDuration = 60;
+const MAX_DIALOGUE_TURNS = 8;
+const MAX_DIALOGUE_CHARS = 2500;
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(request, { bucket: "audio", maxRequests: 40 });
+  if (!rate.allowed) return rateLimitResponse(rate.retryAfterSec);
+
   try {
     const body = (await request.json()) as {
       turns?: Array<{
@@ -35,6 +43,7 @@ export async function POST(request: Request) {
 
     const turns = body.turns
       .filter((t) => typeof t?.text === "string" && t.text.trim().length > 0)
+      .slice(0, MAX_DIALOGUE_TURNS)
       .map((t, index) => {
         const speakerVoice =
           t.speaker === "guest"
@@ -52,6 +61,20 @@ export async function POST(request: Request) {
               : speakerVoice,
         };
       });
+
+    const totalChars = turns.reduce((sum, turn) => sum + turn.text.length, 0);
+    if (turns.length === 0) {
+      return NextResponse.json(
+        { error: "Se requiere al menos un turno de diálogo con texto." },
+        { status: 400 },
+      );
+    }
+    if (totalChars > MAX_DIALOGUE_CHARS) {
+      return NextResponse.json(
+        { error: "El guión supera el límite permitido (2,500 caracteres)." },
+        { status: 400 },
+      );
+    }
 
     const result = await synthesizeDialogue({ turns });
 

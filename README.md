@@ -4,6 +4,12 @@
 
 All user-facing copy, presets, and live flows are presented in natural Spanish tailored to Salvadoran hospitality, while the codebase, folder structure, and documentation remain in English.
 
+## Product Demo
+
+[![VozLocal Cinematic Demo](public/demo/poster.png)](public/demo/vozlocal-demo.mp4)
+
+**[Watch the cinematic demo with ElevenLabs audio (`public/demo/vozlocal-demo.mp4`)](public/demo/vozlocal-demo.mp4)** — also playable directly inside the app via the **Ver demo** button in the header.
+
 ## Features
 
 ### 1. Mostrador en Vivo (Two-Way Voice Interpreter)

@@ -7,6 +7,7 @@ import {
   Film,
   Languages,
   Palette,
+  PlayCircle,
 } from "lucide-react";
 import { LiveCounterTab } from "@/components/LiveCounterTab";
 import { AudioGuideTab } from "@/components/AudioGuideTab";
@@ -17,6 +18,7 @@ import {
   TopographicBackdrop,
 } from "@/components/BrandMark";
 import { BrandSystemModal } from "@/components/BrandSystemModal";
+import { DemoVideoModal } from "@/components/DemoVideoModal";
 import type { VoiceSummary } from "@/lib/elevenlabs";
 
 type ActiveTab = "counter" | "guide" | "dubbing";
@@ -43,6 +45,7 @@ export default function HomePage() {
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [voices, setVoices] = useState<VoiceSummary[]>([]);
   const [brandOpen, setBrandOpen] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -126,6 +129,15 @@ export default function HomePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setDemoOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D95338]/30 bg-[#D95338]/10 px-3 py-1.5 text-xs font-semibold text-[#B43D25] shadow-xs transition hover:border-[#D95338]/50 hover:bg-[#D95338]/15"
+            >
+              <PlayCircle className="h-3.5 w-3.5 text-[#D95338]" />
+              Ver demo
+            </button>
+
             <button
               type="button"
               onClick={() => setBrandOpen(true)}
@@ -321,6 +333,7 @@ export default function HomePage() {
       </footer>
 
       <BrandSystemModal open={brandOpen} onClose={() => setBrandOpen(false)} />
+      <DemoVideoModal open={demoOpen} onClose={() => setDemoOpen(false)} />
     </div>
   );
 }
